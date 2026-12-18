@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOLD LOTTO - 演示大厅</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#f5bd49;--bg:#111015;--panel:#201e25;--line:#39333d;--muted:#aaa2ad}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{height:70px;background:#19171d;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:25px}
+nav a{color:#ccc;text-decoration:none;font-size:13px}
+nav a:hover{color:var(--gold)}
+.balance{border:1px solid #70532b;padding:10px 15px;border-radius:9px;color:var(--gold)}
+main{max-width:1200px;margin:auto;padding:28px 22px}
+.hero{min-height:300px;border:1px solid #795322;border-radius:18px;padding:42px;background:radial-gradient(circle at 78% 50%,#9b5c1c 0,#422817 25%,transparent 55%),linear-gradient(110deg,#17141b,#30201c);display:flex;align-items:center;overflow:hidden}
+.hero-text{max-width:500px;position:relative;z-index:1}
+.eyebrow{color:var(--gold);letter-spacing:3px;font-size:11px}
+h1{font-size:46px;line-height:1.2;margin:18px 0}
+h1 span{color:var(--gold)}
+.hero p{color:#c5bbc0;line-height:1.9;font-size:14px}
+.btn{display:inline-block;border:0;border-radius:9px;padding:13px 25px;background:linear-gradient(110deg,#ffe49b,#e6a323);color:#382307;font-weight:bold;cursor:pointer;text-decoration:none;margin-top:12px}
+.hero-art{margin-left:auto;font-size:155px;color:#ffd477;text-shadow:0 0 40px #e99b2b;transform:rotate(-12deg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 32px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px}
+.stat small,.stat strong{display:block}
+.stat small{color:var(--muted)}
+.stat strong{font-size:23px;color:var(--gold);margin-top:8px}
+.heading{display:flex;justify-content:space-between;align-items:end;margin:30px 0 15px}
+.heading h2{margin:5px 0}
+.heading small{color:var(--gold);letter-spacing:2px}
+.tag{font-size:11px;color:var(--gold);border:1px solid #69502b;padding:7px 10px;border-radius:7px}
+.columns{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.panel h3{margin:0 0 7px}
+.sub{font-size:12px;color:var(--muted)}
+.numbers{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:23px 0}
+.ball{aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9e8,#e3cba6 70%,#98774d);color:#30251b;font-weight:900;font-size:14px;cursor:pointer;transition:.15s}
+.ball:hover{transform:translateY(-2px)}
+.ball.active{background:radial-gradient(circle at 30% 25%,#fff0b1,#f2ae28 70%,#a65b0a);outline:2px solid #ffe29a;box-shadow:0 0 13px #f3b33e}
+.selected{border-top:1px solid var(--line);padding-top:14px;color:#aaa;font-size:12px;min-height:45px}
+.picked{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#efb33b;color:#432806;font-weight:bold;margin:3px}
+.actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.actions button{margin-top:12px}
+.clear{background:none;color:var(--gold);border:0;cursor:pointer}
+.draw{display:flex;justify-content:space-between;gap:5px;margin:28px 0}
+.draw span{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:#f0dfc2;color:#30251b;font-weight:bold}
+.draw span:last-child{background:#f3b536}
+.info{border-top:1px solid var(--line);padding-top:17px;color:#bbb;font-size:12px;line-height:2}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px;min-width:520px}
+th,td{text-align:left;padding:14px;border-bottom:1px solid var(--line);font-size:12px}
+th{color:var(--gold)}
+td{color:#ccc}
+.empty{text-align:center;color:#888;padding:25px}
+footer{text-align:center;color:#777;font-size:11px;padding:35px 10px;line-height:2}
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#30251b;border:1px solid var(--gold);padding:13px 20px;border-radius:9px;display:none;z-index:9}
+@media(max-width:750px){
+ header{padding:0 15px}
+ nav{display:none}
+ .hero{padding:28px 22px;min-height:260px}
+ .hero-art{font-size:90px;margin-right:-35px;opacity:.5}
+ h1{font-size:34px}
+ .hero-text{max-width:80%}
+ .stats{grid-template-columns:1fr}
+ .columns{grid-template-columns:1fr}
+ main{padding:16px 12px}
+ .numbers{gap:7px}
+ .ball{font-size:12px}
+ .draw span{width:31px;height:31px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">✦ GOLD<span> LOTTO</span></div>
+ <nav>
+  <a href="#">首页</a>
+  <a href="#play">号码选择</a>
+  <a href="#results">开奖展示</a>
+  <a href="#records">我的记录</a>
+ </nav>
+ <div class="balance">✦ 积分 <b id="balance">10,000</b></div>
+</header>
+
+<main>
+ <section class="hero">
+  <div class="hero-text">
+   <div class="eyebrow">✦ PREMIUM LOTTERY EXPERIENCE</div>
+   <h1>好运从这里<br><span>闪耀开始</span></h1>
+   <p>欢迎体验高端黑金风格演示大厅。选择号码，体验互动流程与演示记录。所有数据均为虚构样例。</p>
+   <a class="btn" href="#play">进入演示 →</a>
+  </div>
+  <div class="hero-art">✧</div>
+ </section>
+
+ <section class="stats">
+  <div class="stat">
+   <small>我的演示积分</small>
+   <strong id="balance2">10,000</strong>
+  </div>
+  <div class="stat">
+   <small>当前演示期号</small>
+   <strong>2026-DEMO-018</strong>
+  </div>
+  <div class="stat">
+   <small>号码选择范围</small>
+   <strong>01 — 49</strong>
+  </div>
+ </section>
+
+ <div class="heading" id="play">
+  <div>
+   <small>PLAYGROUND</small>
+   <h2>六合彩号码演示</h2>
+   <span class="sub">选择 1 至 10 个号码</span>
+  </div>
+  <span class="tag">纯虚拟积分</span>
+ </div>
+
+ <section class="columns">
+  <div class="panel">
+   <h3>选择幸运号码</h3>
+   <div class="sub">点击号码选择，再进行模拟提交</div>
+   <div class="numbers" id="numbers"></div>
+   <div class="selected">
+    已选择 <b id="count">0</b> / 10：
+    <div id="picked"></div>
+   </div>
+   <div class="actions">
+    <button class="btn" onclick="submitDemo()">模拟提交 →</button>
+    <button class="clear" onclick="clearAll()">清空选择</button>
+   </div>
+   <p class="sub">每个号码消耗 100 演示积分，仅用于前端交互。</p>
+  </div>
+
+  <div class="panel" id="results">
+   <h3>最近一期演示号码</h3>
+   <div class="sub">样例开奖数据 · 非官方数据</div>
+   <div class="draw">
+    <span>07</span><span>12</span><span>19</span>
+    <span>23</span><span>31</span><span>38</span><span>46</span>
+   </div>
+   <div class="info">
+    演示期号：2026-DEMO-017<br>
+    开奖日期：2026/12/16<br>
+    数据类型：虚构演示样例
+   </div>
+   <p class="sub">本页面不连接真实开奖数据或任何支付服务。</p>
+  </div>
+ </section>
+
+ <div class="heading" id="records">
+  <div><small>ACTIVITY</small><h2>我的最近记录</h2></div>
+  <span class="sub">保存在当前浏览器</span>
+ </div>
+
+ <section class="panel table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>提交时间</th>
+     <th>演示期号</th>
+     <th>选择号码</th>
+     <th>消耗积分</th>
+     <th>状态</th>
+    </tr>
+   </thead>
+   <tbody id="rows">
+    <tr><td colspan="5" class="empty">暂无演示记录</td></tr>
+   </tbody>
+  </table>
+ </section>
+
+ <footer>
+  GOLD LOTTO DEMO<br>
+  仅供界面与交互演示 · 虚拟积分无现金价值<br>
+  不提供真实投注、充值、提现或奖金结算
+ </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let chosen = new Set();
+let balance = Number(localStorage.getItem('demoBalance') || 10000);
+let records = JSON.parse(localStorage.getItem('demoRecords') || '[]');
+
+const $ = id => document.getElementById(id);
+
+function updateBalance(){
+ $('balance').textContent = balance.toLocaleString();
+ $('balance2').textContent = balance.toLocaleString();
+ localStorage.setItem('demoBalance', balance);
+}
+
+function render(){
+ $('numbers').innerHTML = '';
+
+ for(let n=1;n<=49;n++){
+  let b=document.createElement('button');
+  b.className='ball'+(chosen.has(n)?' active':'');
+  b.textContent=String(n).padStart(2,'0');
+
+  b.onclick=()=>{
+   if(chosen.has(n)){
+    chosen.delete(n);
+   }else if(chosen.size>=10){
+    return msg('最多选择 10 个号码');
+   }else{
+    chosen.add(n);
+   }
+   render();
+  };
+
+  $('numbers').appendChild(b);
+ }
+
+ $('count').textContent=chosen.size;
+
+ $('picked').innerHTML=[...chosen]
+  .sort((a,b)=>a-b)
+  .map(n=>'<span class="picked">'+String(n).padStart(2,'0')+'</span>')
+  .join('') || '<span class="sub">尚未选择号码</span>';
+}
+
+function renderRecords(){
+ $('rows').innerHTML=records.length
+  ? records.slice(0,10).map(r=>
+   '<tr><td>'+r.time+'</td>'+
+   '<td>2026-DEMO-018</td>'+
+   '<td>'+r.numbers.map(n=>String(n).padStart(2,'0')).join(', ')+'</td>'+
+   '<td>'+r.cost+'</td>'+
+   '<td style="color:#f5bd49">演示已提交</td></tr>'
+  ).join('')
+  : '<tr><td colspan="5" class="empty">暂无演示记录</td></tr>';
+}
+
+function msg(t){
+ $('toast').textContent=t;
+ $('toast').style.display='block';
+ setTimeout(()=>$('toast').style.display='none',2300);
+}
+
+function clearAll(){
+ chosen.clear();
+ render();
+}
+
+function submitDemo(){
+ if(!chosen.size)return msg('请先选择号码');
+
+ let cost=chosen.size*100;
+
+ if(balance<cost)return msg('演示积分不足');
+
+ let nums=[...chosen].sort((a,b)=>a-b);
+ balance-=cost;
+
+ records.unshift({
+  time:new Date().toLocaleString('zh-CN'),
+  numbers:nums,
+  cost:cost
+ });
+
+ localStorage.setItem('demoRecords',JSON.stringify(records));
+
+ updateBalance();
+ renderRecords();
+ clearAll();
+
+ msg('模拟提交成功！已扣除演示积分');
+}
+
+updateBalance();
+render();
+renderRecords();
+</script>
+
+</body>
+</html>
